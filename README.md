@@ -3,7 +3,7 @@
 Agent skills for writing Rust, packaged as a Nix flake.
 
 Each skill is a self-contained directory `skills/<name>/` with a `SKILL.md` that an agent loads on demand.
-Skills are built by [`agent-skill-flake`](https://github.com/nhooey/agent-skill-flake).
+Skills are built by [`agent-skills-nix`](https://github.com/nhooey/agent-skills-nix).
 
 ## Skills
 
