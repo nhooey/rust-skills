@@ -15,6 +15,11 @@
       inherit nixpkgs;
       source = import ../../source.nix;
       skillName = "rust-hygiene-functional-style";
+      description = "Write Rust in pure functional style: pure core, thin effect shell, exhaustive ADTs, typed errors, and preference-selected crate tiers (std, itertools/tap, im/rpds)";
       src = ./.;
+      extraDirs = [
+        "harness"
+        "model-tiers"
+      ];
     };
 }
