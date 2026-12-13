@@ -116,7 +116,6 @@
               {bold}{14}🚀 Entering rust-skills dev shell{reset}
               Run {bold}menu{reset} to list available commands.
             '';
-            devshell.startup.skills-nudge.text = builtins.readFile ./nix/skills-nudge.sh;
             commands = [
               # ci
               {
