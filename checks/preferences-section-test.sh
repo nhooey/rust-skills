@@ -23,7 +23,7 @@ found=0
 # line that is an exclamation mark and one code span, without them. Claude
 # Code runs such a line even inside a code fence, so fences count too.
 command_lines() {
-  awk '/^## / { inside = ($0 == "## Your preferences"); next }
+	awk '/^## / { inside = ($0 == "## Your preferences"); next }
        inside && /^!`[^`]*`$/ { print substr($0, 3, length($0) - 3) }' "$1"
 }
 
@@ -31,57 +31,57 @@ command_lines() {
 # textual substitution of SKILL_DIR and PROJECT, must exit 0 and print
 # WANT on stdout. Its stderr is shown only when the case fails.
 expect_output() {
-  local name=$1 want=$2 line=$3 out status=0
-  line=${line//"\${CLAUDE_SKILL_DIR}"/"$4"}
-  line=${line//"\${CLAUDE_PROJECT_DIR}"/"$5"}
-  out=$(bash -c "$line" 2>"$work/stderr") || status=$?
-  if ((status != 0)) || [[ $out != "$want" ]]; then
-    echo "FAIL $name: exit $status, expected 0 and:"
-    printf '%s\n' "$want" "got:" "$out" "stderr:"
-    cat "$work/stderr"
-    failures=$((failures + 1))
-  else
-    echo "ok   $name"
-  fi
+	local name=$1 want=$2 line=$3 out status=0
+	line=${line//"\${CLAUDE_SKILL_DIR}"/"$4"}
+	line=${line//"\${CLAUDE_PROJECT_DIR}"/"$5"}
+	out=$(bash -c "$line" 2>"$work/stderr") || status=$?
+	if ((status != 0)) || [[ $out != "$want" ]]; then
+		echo "FAIL $name: exit $status, expected 0 and:"
+		printf '%s\n' "$want" "got:" "$out" "stderr:"
+		cat "$work/stderr"
+		failures=$((failures + 1))
+	else
+		echo "ok   $name"
+	fi
 }
 
 for file in "$skills_dir"/*/SKILL.md; do
-  grep -qxF '## Your preferences' "$file" || continue
-  found=$((found + 1))
-  skill=$(basename "$(dirname "$file")")
+	grep -qxF '## Your preferences' "$file" || continue
+	found=$((found + 1))
+	skill=$(basename "$(dirname "$file")")
 
-  lines=()
-  while IFS= read -r command; do
-    lines+=("$command")
-  done < <(command_lines "$file")
-  if ((${#lines[@]} != 1)); then
-    echo "FAIL $skill: ${#lines[@]} preferences command lines, expected 1"
-    failures=$((failures + 1))
-    continue
-  fi
+	lines=()
+	while IFS= read -r command; do
+		lines+=("$command")
+	done < <(command_lines "$file")
+	if ((${#lines[@]} != 1)); then
+		echo "FAIL $skill: ${#lines[@]} preferences command lines, expected 1"
+		failures=$((failures + 1))
+		continue
+	fi
 
-  case_dir="$work/$skill"
-  store="$case_dir/nix/store/hash-skill/share/claude-skills/$skill"
-  skills="$case_dir/home dir/.claude/skills"
-  project="$case_dir/the project"
-  mkdir -p "$store" "$skills" "$project/.agents/skills"
-  ln -s "$store" "$skills/$skill"
+	case_dir="$work/$skill"
+	store="$case_dir/nix/store/hash-skill/share/claude-skills/$skill"
+	skills="$case_dir/home dir/.claude/skills"
+	project="$case_dir/the project"
+	mkdir -p "$store" "$skills" "$project/.agents/skills"
+	ln -s "$store" "$skills/$skill"
 
-  expect_output "$skill: neither file" "" "${lines[0]}" "$skills/$skill" "$project"
+	expect_output "$skill: neither file" "" "${lines[0]}" "$skills/$skill" "$project"
 
-  printf -- '- Never use: Brave Browser\n' >"$skills/$skill.preferences.md"
-  printf -- '- Project: yes\n' >"$project/.agents/skills/$skill.preferences.md"
-  expect_output "$skill: the user's file, then the project's" \
-    $'- Never use: Brave Browser\n- Project: yes' \
-    "${lines[0]}" "$skills/$skill" "$project"
+	printf -- '- Never use: Brave Browser\n' >"$skills/$skill.preferences.md"
+	printf -- '- Project: yes\n' >"$project/.agents/skills/$skill.preferences.md"
+	expect_output "$skill: the user's file, then the project's" \
+		$'- Never use: Brave Browser\n- Project: yes' \
+		"${lines[0]}" "$skills/$skill" "$project"
 done
 
 if ((found == 0)); then
-  echo "FAIL $skills_dir: no skill has a \"Your preferences\" section"
-  failures=$((failures + 1))
+	echo "FAIL $skills_dir: no skill has a \"Your preferences\" section"
+	failures=$((failures + 1))
 fi
 
 if ((failures > 0)); then
-  echo "$failures case(s) failed"
-  exit 1
+	echo "$failures case(s) failed"
+	exit 1
 fi
